@@ -81,7 +81,8 @@ def main(argv: list[str]) -> int:
     for name in RELEASE_FILES:
         shutil.copy2(DEPLOY / name, out / name)
     for name in OPTIONAL:
-        src = DEPLOY / name if (DEPLOY / name).exists() else DEPLOY.parent / name
+        # LICENSE may come from the repository root; config/ only from deploy/.
+        src = DEPLOY / name if (DEPLOY / name).exists() or name != "LICENSE" else DEPLOY.parent / name
         if src.is_dir():
             shutil.copytree(src, out / name)
         elif src.is_file():
