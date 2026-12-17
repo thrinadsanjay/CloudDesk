@@ -1,0 +1,18 @@
+# NexusOS handoff: the release job prints this with version and main_commit filled in.
+repository: https://github.com/thrinadsanjay/CloudDesk
+compose: compose.yml
+services: [guacd, web]
+ports:
+  - {name: web, port: 9080, variable: WEB_PORT, default: 9080}
+  - {name: tls, port: 9443, variable: TLS_PORT, default: 9443}
+health_url: http://127.0.0.1:9080/api/health
+volumes: [clouddesk-data, clouddesk-logos, clouddesk-certs]
+variables:
+  - {key: TOKEN_KEY, secret: true, required: true, length: 32, generate: hex16, default: null, description: Session token encryption key (exactly 32 characters)}
+  - {key: ADMIN_PASSWORD, secret: true, required: true, length: null, generate: password, default: null, description: First administrator's password}
+  - {key: GATE_PASSWORD, secret: true, required: false, length: null, generate: password, default: null, description: Extra password before an RDP session}
+  - {key: ADMIN_USER, secret: false, required: false, length: null, generate: none, default: admin, description: First administrator's name}
+  - {key: DESKTOP_NAME, secret: false, required: false, length: null, generate: none, default: Linux Desktop, description: Desktop name shown in the UI}
+  - {key: DISPLAY_HOSTNAME, secret: false, required: false, length: null, generate: none, default: localhost, description: Host name shown in the UI and in the certificate}
+  - {key: RDP_HOST, secret: false, required: false, length: null, generate: none, default: host.docker.internal, description: xrdp address seen from the containers (10.0.2.2 with rootless Docker)}
+host_requirements: [xrdp listening on 3389, an X11 desktop session for xrdp]
