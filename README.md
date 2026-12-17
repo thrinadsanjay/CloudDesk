@@ -42,3 +42,20 @@ TLS certificates live in `certs/` and are generated on first start. Replace them
 
 - Docker with Compose
 - Host `xrdp` listening on port 3389 (already enabled on this Debian desktop)
+
+## Releases
+
+`Development` holds the code; `main` holds only the release (`compose.yml`, `.env.example`,
+`README.md`, `LICENSE`), written by `.github/workflows/release.yml`:
+
+* every push to `Development` builds `ghcr.io/thrinadsanjay/clouddesk-web` (`:sha-<commit>`,
+  `:edge`), then rewrites `main` from `deploy/` with the image pinned by digest;
+* a tag `vX.Y.Z` on `Development` also tags the image `X.Y.Z` and `X.Y`.
+
+Edit the release files in `deploy/`, never on `main`. `deploy/render-release.py` renders and
+checks them (images pinned by digest, no build, no Docker socket, data in named volumes); the job
+summary prints the NexusOS handoff block from `deploy/nexusos.yml`.
+
+One-time setup: after the first run, make the package public (GitHub → Packages →
+`clouddesk-web` → Package settings → Change visibility → Public) so it can be pulled without
+signing in, and allow the workflow to push to `main` if `main` is protected.

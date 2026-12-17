@@ -3,5 +3,6 @@
 .env
 node_modules
 *.md
-scripts
+scripts/*.sh
+!scripts/docker-entrypoint.sh
 .dockerignore
